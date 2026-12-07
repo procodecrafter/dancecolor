@@ -10,6 +10,7 @@ use App\DTO\CartCalculationResponse;
 use App\DTO\CartItemRequest;
 use App\DTO\CartLineResult;
 use App\DTO\DeliveryResult;
+use App\DTO\GiftLineResult;
 use App\DTO\PaymentResult;
 use App\Exception\ValidationException;
 use App\Model\Product;
@@ -56,6 +57,7 @@ final readonly class CartCalculator
             $goodsAfterRegistered += $afterRegistered;
         }
 
+        $promo = null;
         $promoResult = null;
         $promoPercent = 0;
         if ($request->promoCode !== null) {
@@ -85,13 +87,14 @@ final readonly class CartCalculator
             $subtotal += $lineTotal;
         }
 
-        $delivery = $this->resolveDelivery($request->deliveryType);
+        $delivery = $this->resolveDelivery($request->deliveryType, $subtotal);
+        $gift = $this->resolveGift($subtotal);
         $payments = $this->buildPayments($lines, $delivery);
         $total = $subtotal + $delivery->price;
 
         return new CartCalculationResponse(
             items: $lines,
-            gift: null,
+            gift: $gift,
             registeredDiscountPercent: $registeredPercent,
             promoCode: $promoResult,
             subtotalBeforeDiscounts: $subtotalBeforeDiscounts,
@@ -167,7 +170,7 @@ final readonly class CartCalculator
         return (int) round($discounted, 0, PHP_ROUND_HALF_UP);
     }
 
-    private function resolveDelivery(string $deliveryType): DeliveryResult
+    private function resolveDelivery(string $deliveryType, int $subtotal): DeliveryResult
     {
         $config = $this->configRepository->get();
         $deliveryOption = $config->getDeliveryOption($deliveryType);
@@ -180,12 +183,34 @@ final readonly class CartCalculator
             );
         }
 
+        $isFree = $deliveryType !== 'express' && $subtotal >= $config->freeDeliveryAndGiftThreshold;
+        $price = $isFree ? 0 : $deliveryOption->price;
+
         return new DeliveryResult(
             type: $deliveryOption->type,
             label: $deliveryOption->label,
             originalPrice: $deliveryOption->price,
-            price: $deliveryOption->price,
-            isFree: false,
+            price: $price,
+            isFree: $isFree,
+        );
+    }
+
+    private function resolveGift(int $subtotal): ?GiftLineResult
+    {
+        $config = $this->configRepository->get();
+        if ($subtotal < $config->freeDeliveryAndGiftThreshold) {
+            return null;
+        }
+
+        $giftProduct = $this->productRepository->findById($config->giftProductId);
+        if ($giftProduct === null) {
+            return null;
+        }
+
+        return new GiftLineResult(
+            productId: $giftProduct->id,
+            name: $giftProduct->name,
+            quantity: 1,
         );
     }
 
@@ -202,7 +227,7 @@ final readonly class CartCalculator
             $amountsByLegalEntity[$line->legalEntityId] = ($amountsByLegalEntity[$line->legalEntityId] ?? 0) + $line->lineTotal;
         }
 
-        // Delivery is charged to the default seller (legal entity #1).
+        // Delivery is charged to the first legal entity (shop's default seller) by business rule.
         $deliveryLegalEntityId = 1;
         if ($delivery->price > 0) {
             $amountsByLegalEntity[$deliveryLegalEntityId] = ($amountsByLegalEntity[$deliveryLegalEntityId] ?? 0) + $delivery->price;
