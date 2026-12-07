@@ -1,0 +1,27 @@
+{
+  "currency": "RUB",
+  "timezone": "Europe/Moscow",
+  "registered_customer_discount_percent": 5,
+  "free_delivery_and_gift_threshold": 5000,
+  "gift_product_id": 10,
+  "delivery": {
+    "standard": {
+      "price": 300,
+      "label": "Стандартная доставка"
+    },
+    "express": {
+      "price": 700,
+      "label": "Экспресс-доставка"
+    }
+  },
+  "legal_entities": [
+    {
+      "id": 1,
+      "name": "ООО «СпортПит»"
+    },
+    {
+      "id": 2,
+      "name": "ИП «МерчСтиль»"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "code": "WELCOME10",
+    "discount_percent": 10,
+    "starts_at": "2026-01-01",
+    "ends_at": "2026-12-31",
+    "min_order_amount": null
+  },
+  {
+    "code": "MEGA20",
+    "discount_percent": 20,
+    "starts_at": "2026-12-01",
+    "ends_at": "2026-12-15",
+    "min_order_amount": 10000
+  },
+  {
+    "code": "EXPIRED5",
+    "discount_percent": 5,
+    "starts_at": "2025-01-01",
+    "ends_at": "2025-12-31",
+    "min_order_amount": null
+  },
+  {
+    "code": "MIN5000",
+    "discount_percent": 15,
+    "starts_at": "2026-01-01",
+    "ends_at": "2026-12-31",
+    "min_order_amount": 5000
+  }
+]

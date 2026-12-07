@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "name": "Спортивное питание",
+    "parent_id": null,
+    "is_hidden": false,
+    "discount_percent": null,
+    "discount_starts_at": null,
+    "discount_ends_at": null
+  },
+  {
+    "id": 2,
+    "name": "Протеины",
+    "parent_id": 1,
+    "is_hidden": false,
+    "discount_percent": 10,
+    "discount_starts_at": "2026-12-01",
+    "discount_ends_at": "2026-12-31"
+  },
+  {
+    "id": 3,
+    "name": "Витамины",
+    "parent_id": 1,
+    "is_hidden": false,
+    "discount_percent": null,
+    "discount_starts_at": null,
+    "discount_ends_at": null
+  },
+  {
+    "id": 4,
+    "name": "Одежда",
+    "parent_id": null,
+    "is_hidden": false,
+    "discount_percent": 20,
+    "discount_starts_at": "2026-06-01",
+    "discount_ends_at": "2026-06-30"
+  },
+  {
+    "id": 5,
+    "name": "Футболки",
+    "parent_id": 4,
+    "is_hidden": false,
+    "discount_percent": null,
+    "discount_starts_at": null,
+    "discount_ends_at": null
+  },
+  {
+    "id": 6,
+    "name": "Аксессуары",
+    "parent_id": null,
+    "is_hidden": true,
+    "discount_percent": 50,
+    "discount_starts_at": "2026-01-01",
+    "discount_ends_at": "2026-12-31"
+  },
+  {
+    "id": 7,
+    "name": "Шейкеры",
+    "parent_id": 6,
+    "is_hidden": false,
+    "discount_percent": null,
+    "discount_starts_at": null,
+    "discount_ends_at": null
+  }
+]

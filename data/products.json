@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "name": "Whey Protein 900g",
+    "price": 3500,
+    "category_ids": [2],
+    "legal_entity_id": 1
+  },
+  {
+    "id": 2,
+    "name": "Casein Protein 900g",
+    "price": 4200,
+    "category_ids": [2],
+    "legal_entity_id": 1
+  },
+  {
+    "id": 3,
+    "name": "Vitamin C 120 caps",
+    "price": 900,
+    "category_ids": [3],
+    "legal_entity_id": 1
+  },
+  {
+    "id": 4,
+    "name": "Футболка спортивная",
+    "price": 1500,
+    "category_ids": [5],
+    "legal_entity_id": 2
+  },
+  {
+    "id": 5,
+    "name": "Шорты тренировочные",
+    "price": 2000,
+    "category_ids": [4],
+    "legal_entity_id": 2
+  },
+  {
+    "id": 6,
+    "name": "Шейкер 700ml",
+    "price": 800,
+    "category_ids": [7],
+    "legal_entity_id": 2
+  },
+  {
+    "id": 7,
+    "name": "Протеиновый батончик",
+    "price": 250,
+    "category_ids": [2, 3],
+    "legal_entity_id": 1
+  },
+  {
+    "id": 8,
+    "name": "Креатин моногидрат 300g",
+    "price": 1800,
+    "category_ids": [1],
+    "legal_entity_id": 1
+  },
+  {
+    "id": 9,
+    "name": "Толстовка Oversize",
+    "price": 4500,
+    "category_ids": [4, 5],
+    "legal_entity_id": 2
+  },
+  {
+    "id": 10,
+    "name": "Бутылка для воды (подарок)",
+    "price": 500,
+    "category_ids": [7],
+    "legal_entity_id": 2
+  }
+]
