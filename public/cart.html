@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — расчёт заказа</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    .card h2 { margin: 0 0 16px; font-size: 18px; }
+    .products { display: flex; flex-direction: column; gap: 10px; }
+    .product { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .product:last-child { border-bottom: 0; padding-bottom: 0; }
+    .product-name { font-weight: 600; }
+    .product-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .price { font-weight: 600; white-space: nowrap; }
+    .qty { display: flex; align-items: center; gap: 8px; }
+    .btn { border: 1px solid var(--border); background: #fff; color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 14px; }
+    .btn:hover { background: #f9fafb; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.small { width: 32px; height: 32px; padding: 0; font-weight: 700; }
+    .qty-num { min-width: 20px; text-align: center; font-weight: 600; }
+    .section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    input[type="text"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .checkbox { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+    .checkbox input { width: 16px; height: 16px; }
+    .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .promo-hints { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .pill { border: 1px solid #bfdbfe; background: var(--accent-soft); color: #1d4ed8; padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; }
+    .radio { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 14px; }
+    .radio input { margin-top: 2px; }
+    .muted { color: var(--muted); }
+    .error { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
+    .gift { background: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; padding: 12px 14px; border-radius: 10px; margin: 14px 0; font-size: 14px; }
+    .lines { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .lines th, .lines td { padding: 10px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .lines th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+    .lines td.num, .lines th.num { text-align: right; white-space: nowrap; }
+    .total-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 15px; }
+    .total-row.grand { font-size: 20px; font-weight: 700; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 14px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 600; }
+    .payments { margin-top: 14px; padding: 14px; background: #f9fafb; border-radius: 10px; border: 1px solid var(--border); }
+    .payments h3 { margin: 0 0 10px; font-size: 14px; }
+    .empty { color: var(--muted); padding: 18px 0; text-align: center; }
+    .loading { color: var(--muted); font-size: 13px; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div id="app" class="wrap">
+  <h1>Корзина</h1>
+  <div class="sub">Демо-страница расчёта заказа (Vue 3 + API <code>/api/cart/calculate</code>).</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Товары</h2>
+      <div v-if="loadingCatalog" class="loading">Загрузка каталога...</div>
+      <div v-else class="products">
+        <div class="product" v-for="product in catalog.products" :key="product.id">
+          <div>
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-meta">ID: {{ product.id }} · юрлицо #{{ product.legal_entity_id }}</div>
+            <div class="price">{{ formatMoney(product.price) }}</div>
+          </div>
+          <div class="qty">
+            <button class="btn small" @click="decrement(product.id)" :disabled="(cart[product.id] || 0) === 0">−</button>
+            <div class="qty-num">{{ cart[product.id] || 0 }}</div>
+            <button class="btn small" @click="increment(product.id)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Параметры заказа</h2>
+
+        <div class="field">
+          <label class="checkbox">
+            <input type="checkbox" v-model="isRegistered" @change="scheduleCalculate">
+            <span>Зарегистрированный покупатель (скидка {{ catalog.registered_customer_discount_percent || 5 }}%)</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="promo">Промокод</label>
+          <div class="row">
+            <input id="promo" type="text" v-model.trim="promoCode" @input="scheduleCalculate" placeholder="Например, WELCOME10">
+            <button class="btn" @click="clearPromo" v-if="promoCode">Сбросить</button>
+          </div>
+          <div class="promo-hints">
+            <button class="pill" v-for="promo in catalog.promo_codes" :key="promo.code" @click="applyPromo(promo.code)">
+              {{ promo.code }} ({{ promo.discount_percent }}%<span v-if="promo.min_order_amount">, от {{ formatMoney(promo.min_order_amount) }}</span>)
+            </button>
+          </div>
+          <div class="hint">Подсказки кликабельны. Промокод проверяется API (срок действия, минимальная сумма).</div>
+        </div>
+
+        <div class="field">
+          <label>Доставка</label>
+          <label class="radio" v-for="option in catalog.delivery_options" :key="option.type">
+            <input type="radio" name="delivery" :value="option.type" v-model="deliveryType" @change="scheduleCalculate">
+            <span>
+              {{ option.label }} — {{ formatMoney(option.price) }}
+              <span class="muted" v-if="option.type === 'express'">(никогда не бесплатная)</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Итог расчёта</h2>
+
+      <div v-if="error" class="error">
+        <strong>Ошибка расчёта:</strong> {{ error.message }}
+        <span class="muted" v-if="error.code">({{ error.code }})</span>
+      </div>
+
+      <div v-if="!hasItems" class="empty">Добавьте товары в корзину, чтобы увидеть расчёт.</div>
+
+      <template v-else>
+        <div v-if="calculating" class="loading">Пересчитываем...</div>
+
+        <table class="lines" v-if="result">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th class="num">Цена</th>
+              <th class="num">Скидка кат.</th>
+              <th class="num">Итого</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in result.items" :key="item.product_id">
+              <td>
+                <div>{{ item.name }}</div>
+                <div class="muted">{{ item.quantity }} × {{ formatMoney(item.unit_price) }}</div>
+              </td>
+              <td class="num">{{ formatMoney(item.line_subtotal) }}</td>
+              <td class="num">
+                <span v-if="item.category_discount_percent > 0" class="badge">-{{ item.category_discount_percent }}%</span>
+                <span v-else class="muted">—</span>
+              </td>
+              <td class="num"><strong>{{ formatMoney(item.line_total) }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div v-if="result && result.gift" class="gift">
+          🎁 Подарок: <strong>{{ result.gift.name }}</strong> ({{ result.gift.quantity }} шт., бесплатно)
+        </div>
+
+        <div v-if="result" style="margin-top: 14px;">
+          <div class="total-row">
+            <span class="muted">Сумма до скидок</span>
+            <span>{{ formatMoney(result.subtotal_before_discounts) }}</span>
+          </div>
+          <div class="total-row">
+            <span class="muted">Скидка зарегистрированного покупателя</span>
+            <span>{{ result.discounts.registered_customer_percent }}%</span>
+          </div>
+          <div class="total-row">
+            <span class="muted">Промокод</span>
+            <span v-if="result.discounts.promo_code">{{ result.discounts.promo_code.code }} (-{{ result.discounts.promo_code.discount_percent }}%)</span>
+            <span v-else class="muted">не применён</span>
+          </div>
+          <div class="total-row">
+            <span class="muted">Товары после скидок</span>
+            <span>{{ formatMoney(result.subtotal) }}</span>
+          </div>
+          <div class="total-row">
+            <span class="muted">Доставка ({{ result.delivery.label }})</span>
+            <span>
+              <span v-if="result.delivery.is_free"><s class="muted">{{ formatMoney(result.delivery.original_price) }}</s> Бесплатно</span>
+              <span v-else>{{ formatMoney(result.delivery.price) }}</span>
+            </span>
+          </div>
+          <div class="total-row grand">
+            <span>Итого к оплате</span>
+            <span>{{ formatMoney(result.total) }}</span>
+          </div>
+
+          <div class="payments">
+            <h3>Разбивка оплаты по юрлицам</h3>
+            <div class="total-row" v-for="payment in result.payments" :key="payment.legal_entity_id">
+              <span>{{ payment.name }}</span>
+              <strong>{{ formatMoney(payment.amount) }}</strong>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      loadingCatalog: true,
+      calculating: false,
+      catalog: { products: [], promo_codes: [], delivery_options: [] },
+      cart: {},
+      isRegistered: false,
+      promoCode: '',
+      deliveryType: 'standard',
+      result: null,
+      error: null,
+      debounceTimer: null,
+      requestSeq: 0,
+    };
+  },
+  computed: {
+    hasItems() {
+      return Object.values(this.cart).some(qty => qty > 0);
+    },
+  },
+  async mounted() {
+    await this.loadCatalog();
+  },
+  methods: {
+    async loadCatalog() {
+      try {
+        const response = await fetch('/api/catalog');
+        this.catalog = await response.json();
+      } catch (e) {
+        this.error = { code: 'CATALOG_LOAD_ERROR', message: 'Не удалось загрузить каталог.' };
+      } finally {
+        this.loadingCatalog = false;
+      }
+    },
+    increment(productId) {
+      this.cart[productId] = (this.cart[productId] || 0) + 1;
+      this.scheduleCalculate(0);
+    },
+    decrement(productId) {
+      const next = Math.max(0, (this.cart[productId] || 0) - 1);
+      if (next === 0) {
+        delete this.cart[productId];
+      } else {
+        this.cart[productId] = next;
+      }
+      this.scheduleCalculate(0);
+    },
+    applyPromo(code) {
+      this.promoCode = code;
+      this.scheduleCalculate(0);
+    },
+    clearPromo() {
+      this.promoCode = '';
+      this.scheduleCalculate(0);
+    },
+    scheduleCalculate(delay = 300) {
+      clearTimeout(this.debounceTimer);
+      this.debounceTimer = setTimeout(() => this.calculate(), delay);
+    },
+    async calculate() {
+      if (!this.hasItems) {
+        this.result = null;
+        this.error = null;
+        return;
+      }
+
+      const items = Object.entries(this.cart)
+        .filter(([, qty]) => qty > 0)
+        .map(([productId, qty]) => ({ product_id: Number(productId), quantity: qty }));
+
+      const payload = {
+        items,
+        customer: { is_registered: this.isRegistered },
+        promo_code: this.promoCode || null,
+        delivery_type: this.deliveryType,
+      };
+
+      const seq = ++this.requestSeq;
+      this.calculating = true;
+
+      try {
+        const response = await fetch('/api/cart/calculate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (seq !== this.requestSeq) return;
+
+        if (!response.ok) {
+          this.error = data.error || { code: 'ERROR', message: 'Ошибка расчёта.' };
+
+          // If promo caused the error, show calculation without promo so the cart remains visible.
+          if (payload.promo_code) {
+            const fallback = { ...payload, promo_code: null };
+            const fallbackResp = await fetch('/api/cart/calculate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(fallback),
+            });
+            const fallbackData = await fallbackResp.json();
+            if (seq !== this.requestSeq) return;
+            if (fallbackResp.ok) {
+              this.result = fallbackData;
+              this.error.message = this.error.message + ' Показан расчёт без промокода.';
+            } else {
+              this.result = null;
+            }
+          } else {
+            this.result = null;
+          }
+          return;
+        }
+
+        this.result = data;
+        this.error = null;
+      } catch (e) {
+        if (seq !== this.requestSeq) return;
+        this.error = { code: 'NETWORK_ERROR', message: 'Не удалось выполнить запрос к API.' };
+      } finally {
+        if (seq === this.requestSeq) {
+          this.calculating = false;
+        }
+      }
+    },
+    formatMoney(value) {
+      return new Intl.NumberFormat('ru-RU').format(value) + ' ₽';
+    },
+  },
+}).mount('#app');
+</script>
+</body>
+</html>

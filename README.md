@@ -14,9 +14,9 @@ composer serve
 
 Сервис поднимется на `http://localhost:8080`.
 
-### Эндпоинт
-
-`POST /api/cart/calculate`
+- Веб-интерфейс корзины (Vue 3, без сборки): `http://localhost:8080/`
+- API расчёта: `POST http://localhost:8080/api/cart/calculate`
+- API каталога (для UI): `GET http://localhost:8080/api/catalog`
 
 Пример запроса:
 
@@ -98,7 +98,8 @@ composer test
 
 ## Структура
 
-- `public/index.php` — HTTP entrypoint/роутинг.
+- `public/index.php` — HTTP entrypoint/роутинг (API + отдача веб-страницы).
+- `public/cart.html` — простая страница корзины на Vue 3 (CDN, без сборки).
 - `src/Service/CartCalculator.php` — основной расчёт корзины.
 - `src/Service/CategoryDiscountResolver.php` — скидка категории с учётом дерева/дат/скрытых категорий.
 - `src/Service/PromoCodeResolver.php` — валидация промокода.
